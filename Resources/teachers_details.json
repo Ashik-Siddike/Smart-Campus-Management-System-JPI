@@ -1,0 +1,114 @@
+[
+    {
+        "id": 1,
+        "name": "Babu Saha",
+        "designation": "Principal",
+        "subject": "Educational Administration",
+        "image": "src/assets/techar/princepal.jpg",
+        "isPrincipal": true
+    },
+    {
+        "id": 2,
+        "name": "Bithi Biswas",
+        "designation": "Head of Dept.",
+        "subject": "Computer Science and Technology",
+        "image": "src/assets/techar/ci1.jpg",
+        "isPrincipal": true
+    },
+    {
+        "id": 3,
+        "name": "Md. Mehedi Hasan",
+        "designation": " Instructor",
+        "subject": "Python Programming",
+        "image": "src/assets/techar/mehedi2.png",
+        "isPrincipal": false
+    },
+    {
+        "id": 4,
+        "name": "Joydev Samudera",
+        "designation": "Instructor",
+        "subject": "Computer Science",
+        "image": "src/assets/techar/joydev3.jpg",
+        "isPrincipal": false
+    },
+    {
+        "id": 5,
+        "name": "Kamal saudagar",
+        "designation": "Instructor",
+        "subject": "Networking",
+        "image": "src/assets/techar/kamal.jpg",
+        "isPrincipal": false
+    },
+    {
+        "id": 6,
+        "name": "Shamanando paul",
+        "designation": "Junior Instructor",
+        "subject": "Web Design and Database Management system",
+        "image": "src/assets/techar/sham.jpg",
+        "isPrincipal": false
+    },
+    {
+        "id": 7,
+        "name": " Shajib Kumar paul",
+        "designation": "Junior Instructor",
+        "subject": "Microcontroller ",
+        "image": "src/assets/techar/sojib.jpg",
+        "isPrincipal": false
+    },
+    {
+        "id": 8,
+        "name": "Mita Rani Nath",
+        "designation": "Junior Instructor",
+        "subject": "survlillance system",
+        "image": "src/assets/techar/mita.jpeg",
+        "isPrincipal": false
+    },
+    {
+        "id": 9,
+        "name": "Tamanna Halim shanta",
+        "designation": "junior Instructor",
+        "subject": "Graphic design",
+        "image": "src/assets/techar/tamanna.jpg",
+        "isPrincipal": false
+    },
+    {
+        "id": 10,
+        "name": "All-Amin",
+        "designation": "Junior Instructor",
+        "subject": "IT",
+        "image": "src/assets/techar/all-amin.jpg",
+        "isPrincipal": false
+    },
+    {
+        "id": 12,
+        "name": "Md.Hasibul Islam",
+        "designation": " Craft instructor",
+        "subject": "History",
+        "image": "src/assets/techar/hasibul.jpg",
+        "isPrincipal": false
+    },
+    {
+        "id": 13,
+        "name": " Joyshri sarkar",
+        "designation": " Craft instructor",
+        "subject": "History",
+        "image": "src/assets/techar/sorkar.jpeg",
+        "isPrincipal": false
+    },
+    {
+        "id": 14,
+        "name": " Sonjoy Mondal",
+        "designation": " Craft instructor",
+        "subject": "History",
+        "image": "src/assets/techar/shonjoy.jpg",
+        "isPrincipal": false
+    },
+    {
+        "id": 15,
+        "name": " Sharmin Akter",
+        "designation": " Clener",
+        "subject": "Clener",
+        "image": "src/assets/techar/khala.jpg",
+        "isPrincipal": false
+    }
+]

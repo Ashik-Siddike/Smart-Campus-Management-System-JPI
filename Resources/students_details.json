@@ -1,0 +1,173 @@
+[
+    {
+        "id": 3,
+        "name": "SK Asaduzzaman",
+        "roll": "734466",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Web Dev",
+        "image": "https://i.ibb.co.com/cSQstpRt/img1.jpg"
+    },
+    {
+        "id": 4,
+        "name": "Hossain Habib Sayem",
+        "roll": "734474",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Digital Marketing, APPS Dev",
+        "image": "https://i.ibb.co.com/7NTZPdN7/img2.jpg"
+    },
+    {
+        "id": 7,
+        "name": "MD. Nafi Khan",
+        "roll": "734479",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Graphics Design, APPS Dev",
+        "image": "https://i.ibb.co.com/vxZrv6fS/img1.jpg"
+    },
+    {
+        "id": 8,
+        "name": "MD Ashik Siddike",
+        "roll": "734489",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Web Dev + Business Management",
+        "image": "https://i.ibb.co.com/JFrQtP6y/img2.jpg"
+    },
+    {
+        "id": 12,
+        "name": "MD. Azhar Uddin",
+        "roll": "734499",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Web Development",
+        "image": "https://i.ibb.co/kVKsHfWB/img8.jpg"
+    },
+    {
+        "id": 13,
+        "name": "Mahamudur Rahman Rafi",
+        "roll": "734503",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Cyber Security",
+        "image": "https://i.ibb.co.com/xK41FGRZ/placeholder.jpg"
+    },
+    {
+        "id": 15,
+        "name": "MD Mirajul Islam",
+        "roll": "734509",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Networking",
+        "image": "https://i.ibb.co.com/YBQtZ6zk/img4.jpg"
+    },
+    {
+        "id": 17,
+        "name": "Jannatul Ferdosh Apon",
+        "roll": "734512",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Digital Marketing",
+        "image": "https://i.ibb.co.com/WNDR4NZQ/img5.jpg"
+    },
+    {
+        "id": 18,
+        "name": "MD. Mursalin",
+        "roll": "734513",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Web Development",
+        "image": "https://i.ibb.co.com/vvB3JjDb/img6.jpg"
+    },
+    {
+        "id": 20,
+        "name": "Mujjamil Hossain",
+        "roll": "734516",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Cyber Security",
+        "image": "https://i.ibb.co.com/M55x9Z1V/img14.jpg"
+    },
+    {
+        "id": 24,
+        "name": "Shakib Hossen",
+        "roll": "734526",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Content Creation",
+        "image": "https://i.ibb.co.com/zHJsFvCg/img7.jpg"
+    },
+    {
+        "id": 25,
+        "name": "MD. Abdullah Saikot",
+        "roll": "734527",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Web Dev",
+        "image": "https://i.ibb.co.com/ksZrShMY/img11.jpg"
+    },
+    {
+        "id": 28,
+        "name": "MD Sohel Rana",
+        "roll": "734532",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Web Development",
+        "image": "https://i.ibb.co.com/rKwzdj7q/img8.jpg"
+    },
+    {
+        "id": 29,
+        "name": "Turna Paul",
+        "roll": "734535",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Web Development",
+        "image": "https://i.ibb.co/CpYQrDFZ/img6.jpg"
+    },
+    {
+        "id": 36,
+        "name": "MD Sajib Hossain",
+        "roll": "734549",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "APPS Development, Dart/Flutter",
+        "image": "https://i.ibb.co.com/4gTXXYMq/img3.jpg"
+    },
+    {
+        "id": 37,
+        "name": "Hamidur Rahman",
+        "roll": "734551",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Web Dev",
+        "image": "https://i.ibb.co.com/xK41FGRZ/placeholder.jpg"
+    },
+    {
+        "id": 40,
+        "name": "MD Rasel Rana Raju",
+        "roll": "734561",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Cyber Security and IP Services",
+        "image": "https://i.ibb.co.com/QZGDJN0/img10.jpg"
+    },
+    {
+        "id": 42,
+        "name": "Sujon Kumar",
+        "roll": "745202",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "Digital Marketing, Data Analysis",
+        "image": "https://i.ibb.co.com/svZ1w7zm/img12.jpg"
+    },
+    {
+        "id": 49,
+        "name": "Shariare Rahaman (Shafi)",
+        "roll": "634589",
+        "dept": "CST",
+        "shift": "Day",
+        "interest": "",
+        "image": "https://i.ibb.co.com/LDF7QY7Q/img9.jpg"
+    }
+]
