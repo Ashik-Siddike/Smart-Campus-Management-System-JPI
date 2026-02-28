@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import { Bell, Plus, Calendar, AlertCircle } from 'lucide-react';
+import { toast } from 'sonner';
 
 const Notices = () => {
     const { user } = useContext(AuthContext);
@@ -38,10 +39,11 @@ const Notices = () => {
             setTitle('');
             setMessage('');
             setShowForm(false);
+            toast.success('Notice published successfully!');
             fetchNotices();
         } catch (error) {
             console.error('Error posting notice', error);
-            alert('Failed to post notice. Please try again.');
+            toast.error('Failed to post notice. Please try again.');
         } finally {
             setSubmitting(false);
         }

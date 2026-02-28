@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
-import { Calendar as CalendarIcon, Filter, CheckCircle, XCircle, Users } from 'lucide-react';
+import { Calendar as CalendarIcon, Filter, CheckCircle, XCircle, Users, FileSpreadsheet } from 'lucide-react';
+import { toast } from 'sonner';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 const AttendanceManagement = () => {
     const { user } = useContext(AuthContext);
@@ -111,13 +114,38 @@ const AttendanceManagement = () => {
                 records
             });
 
-            alert('Attendance saved successfully!');
+            toast.success('Attendance saved successfully!');
             fetchStudentsAndAttendance();
         } catch (error) {
             console.error('Submit error:', error);
-            alert('Failed to save attendance');
+            toast.error('Failed to save attendance');
         } finally {
             setSubmitting(false);
+        }
+    };
+    const exportAttendanceExcel = () => {
+        if (students.length === 0) {
+            toast.warning('No attendance data to export.');
+            return;
+        }
+        try {
+            const wsData = students.map(s => ({
+                'Roll': s.roll,
+                'Name': s.name,
+                'Status': attendanceData[s.id] || 'absent',
+                'Date': date,
+                'Department': department,
+                'Shift': shift
+            }));
+            const ws = XLSX.utils.json_to_sheet(wsData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+            const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            saveAs(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Attendance_${date}.xlsx`);
+            toast.success('Attendance Excel exported!');
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to export attendance.');
         }
     };
 
@@ -131,6 +159,13 @@ const AttendanceManagement = () => {
                     </h2>
                     <p className="text-slate-500 text-sm mt-1">Record and manage student attendance</p>
                 </div>
+                <button
+                    onClick={exportAttendanceExcel}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+                >
+                    <FileSpreadsheet size={18} />
+                    <span>Export Excel</span>
+                </button>
             </div>
 
             {/* Filter Section */}
@@ -258,8 +293,8 @@ const AttendanceManagement = () => {
                                                             <button
                                                                 onClick={() => handleStatusChange(student.id, 'present')}
                                                                 className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${status === 'present'
-                                                                        ? 'bg-white text-green-600 shadow-sm ring-1 ring-slate-200'
-                                                                        : 'text-slate-500 hover:text-slate-700'
+                                                                    ? 'bg-white text-green-600 shadow-sm ring-1 ring-slate-200'
+                                                                    : 'text-slate-500 hover:text-slate-700'
                                                                     }`}
                                                             >
                                                                 <span className="flex items-center">
@@ -270,8 +305,8 @@ const AttendanceManagement = () => {
                                                             <button
                                                                 onClick={() => handleStatusChange(student.id, 'absent')}
                                                                 className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${status === 'absent'
-                                                                        ? 'bg-white text-red-600 shadow-sm ring-1 ring-slate-200'
-                                                                        : 'text-slate-500 hover:text-slate-700'
+                                                                    ? 'bg-white text-red-600 shadow-sm ring-1 ring-slate-200'
+                                                                    : 'text-slate-500 hover:text-slate-700'
                                                                     }`}
                                                             >
                                                                 <span className="flex items-center">

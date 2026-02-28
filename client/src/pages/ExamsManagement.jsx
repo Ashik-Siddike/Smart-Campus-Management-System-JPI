@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
-import { FileText, Download, Upload, Filter, Search } from 'lucide-react';
+import { FileText, Download, Upload, Filter, Search, FileSpreadsheet } from 'lucide-react';
+import { toast } from 'sonner';
+import jsPDF from 'jspdf';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 const ExamsManagement = () => {
     const { user } = useContext(AuthContext);
@@ -116,7 +120,7 @@ const ExamsManagement = () => {
                 }));
 
             if (records.length === 0) {
-                alert('Please enter at least one mark to submit.');
+                toast.warning('Please enter at least one mark to submit.');
                 setSubmitting(false);
                 return;
             }
@@ -126,18 +130,106 @@ const ExamsManagement = () => {
                 marks: records
             });
 
-            alert('Marks uploaded successfully!');
+            toast.success('Marks uploaded successfully!');
         } catch (error) {
             console.error('Submit error:', error);
-            alert('Failed to upload marks');
+            toast.error('Failed to upload marks');
         } finally {
             setSubmitting(false);
         }
     };
 
     const downloadPDF = () => {
-        // Mock PDF Download trigger
-        alert("Generating PDF... This feature requires a backend PDF generator library like pdfkit or frontend html2canvas/jsPDF.");
+        if (results.length === 0) {
+            toast.warning('No results available to export.');
+            return;
+        }
+        try {
+            const doc = new jsPDF();
+            doc.setFontSize(18);
+            doc.text('Jashore Polytechnic Institute', 105, 20, { align: 'center' });
+            doc.setFontSize(12);
+            doc.text('Academic Marksheet', 105, 30, { align: 'center' });
+            doc.setFontSize(10);
+            doc.text(`Student: ${user.name}  |  Roll: ${user.roll || 'N/A'}`, 14, 45);
+            doc.text(`Department: ${user.department || 'N/A'}`, 14, 52);
+            doc.text(`Generated: ${new Date().toLocaleDateString()}`, 14, 59);
+
+            // Table header
+            const startY = 70;
+            doc.setFillColor(59, 130, 246);
+            doc.setTextColor(255, 255, 255);
+            doc.rect(14, startY, 182, 10, 'F');
+            doc.setFontSize(9);
+            doc.text('Exam', 18, startY + 7);
+            doc.text('Subject', 65, startY + 7);
+            doc.text('Obtained', 120, startY + 7);
+            doc.text('Total', 148, startY + 7);
+            doc.text('Grade', 172, startY + 7);
+
+            // Table rows
+            doc.setTextColor(0, 0, 0);
+            results.forEach((r, i) => {
+                const y = startY + 10 + (i * 10) + 7;
+                const pct = (r.marks_obtained / r.total_marks) * 100;
+                let grade = 'F';
+                if (pct >= 80) grade = 'A+';
+                else if (pct >= 70) grade = 'A';
+                else if (pct >= 60) grade = 'B';
+                else if (pct >= 50) grade = 'C';
+
+                if (i % 2 === 0) {
+                    doc.setFillColor(248, 250, 252);
+                    doc.rect(14, y - 7, 182, 10, 'F');
+                }
+                doc.text(String(r.exam_name || ''), 18, y);
+                doc.text(String(r.subject || ''), 65, y);
+                doc.text(String(r.marks_obtained), 120, y);
+                doc.text(String(r.total_marks), 148, y);
+                doc.text(grade, 172, y);
+            });
+
+            doc.save(`Marksheet_${user.name.replace(/\s+/g, '_')}.pdf`);
+            toast.success('Marksheet PDF downloaded!');
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to generate PDF.');
+        }
+    };
+
+    const downloadExcel = () => {
+        if (results.length === 0) {
+            toast.warning('No results available to export.');
+            return;
+        }
+        try {
+            const wsData = results.map(r => {
+                const pct = (r.marks_obtained / r.total_marks) * 100;
+                let grade = 'F';
+                if (pct >= 80) grade = 'A+';
+                else if (pct >= 70) grade = 'A';
+                else if (pct >= 60) grade = 'B';
+                else if (pct >= 50) grade = 'C';
+                return {
+                    'Exam': r.exam_name,
+                    'Subject': r.subject,
+                    'Marks Obtained': r.marks_obtained,
+                    'Total Marks': r.total_marks,
+                    'Percentage': pct.toFixed(1) + '%',
+                    'Grade': grade
+                };
+            });
+            const ws = XLSX.utils.json_to_sheet(wsData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Marksheet');
+            const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            saveAs(blob, `Marksheet_${user.name.replace(/\s+/g, '_')}.xlsx`);
+            toast.success('Marksheet Excel downloaded!');
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to generate Excel file.');
+        }
     };
 
     if (user.role === 'student') {
@@ -154,13 +246,22 @@ const ExamsManagement = () => {
                         </div>
                     </div>
 
-                    <button
-                        onClick={downloadPDF}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
-                    >
-                        <Download size={18} />
-                        <span className="hidden sm:inline">Download Marksheet</span>
-                    </button>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={downloadPDF}
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+                        >
+                            <Download size={18} />
+                            <span className="hidden sm:inline">PDF</span>
+                        </button>
+                        <button
+                            onClick={downloadExcel}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+                        >
+                            <FileSpreadsheet size={18} />
+                            <span className="hidden sm:inline">Excel</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">

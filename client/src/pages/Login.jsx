@@ -2,6 +2,7 @@ import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { GraduationCap } from 'lucide-react';
+import { toast } from 'sonner';
 
 const Login = () => {
     const [name, setName] = useState('');
@@ -24,16 +25,26 @@ const Login = () => {
                 credentials.roll = roll;
                 credentials.department = department;
                 credentials.shift = shift;
+                formData.roll = roll;
+                formData.department = department;
+                formData.shift = shift;
             } else if (role === 'teacher' || role === 'admin') {
-                if (department) credentials.department = department;
+                if (department) formData.department = department;
             }
 
-            const user = await login(credentials);
-            if (user.role === 'admin') navigate('/admin-dashboard');
-            else if (user.role === 'teacher') navigate('/teacher-dashboard');
-            else navigate('/student-dashboard');
+            // Determine endpoint based on role
+            const isTeacherOrAdmin = role === 'teacher' || role === 'admin';
+            const endpoint = isTeacherOrAdmin ? '/auth/login-staff' : '/auth/login';
+
+            // Call the login function from AuthContext with formData and endpoint
+            await login(formData, endpoint); // Assuming AuthContext's login can handle this
+            toast.success('Successfully logged in!');
+            navigate(`/${formData.role}-dashboard`); // Navigate based on the role in formData
         } catch (err) {
-            setError(err.response?.data?.message || 'Login failed. Please try again.');
+            toast.error(err.response?.data?.message || 'Login failed! Please check your credentials.');
+            setError(err.response?.data?.message || 'Login failed'); // Keep setError for display if needed
+        } finally {
+            setLoading(false); // Set loading to false after attempt
         }
     };
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import { IndianRupee, Search, TrendingUp, TrendingDown, Clock } from 'lucide-react';
+import { toast } from 'sonner';
 
 const FeesManagement = () => {
     const { user } = useContext(AuthContext);
@@ -242,7 +243,10 @@ const FeesManagement = () => {
                             <div className="text-right text-xs text-slate-400 font-medium">{Math.round(progress)}% Paid</div>
 
                             {due > 0 && (
-                                <button className="w-full mt-6 bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 rounded-lg transition-colors">
+                                <button
+                                    onClick={() => toast.info('Payment Gateway Integration is coming soon!')}
+                                    className="w-full mt-6 bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 rounded-lg transition-colors"
+                                >
                                     Pay Now via Gateway
                                 </button>
                             )}
