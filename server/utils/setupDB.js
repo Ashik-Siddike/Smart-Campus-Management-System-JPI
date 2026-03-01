@@ -26,11 +26,14 @@ async function setupDB() {
                 department VARCHAR(100),
                 shift VARCHAR(50),
                 semester VARCHAR(50),
+                phone VARCHAR(20),
+                address TEXT,
                 role ENUM('admin', 'teacher', 'student') NOT NULL,
                 password VARCHAR(255) NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         `);
+
 
         console.log('Creating students table...');
         await connection.query(`

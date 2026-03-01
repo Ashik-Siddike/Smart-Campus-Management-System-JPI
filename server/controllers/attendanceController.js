@@ -1,65 +1,59 @@
 const pool = require('../config/db');
 
-// @desc    Mark attendance for students
+// @desc    Mark attendance (subject-wise, user_id based)
 // @route   POST /api/attendance
-// @access  Private (Teacher/Admin)
 exports.markAttendance = async (req, res) => {
     try {
-        const { date, records } = req.body;
-        // records: [{ student_id: 1, status: 'present' }, { student_id: 2, status: 'absent' }]
+        const { date, subject_id, subject_name, department, shift, semester, records } = req.body;
+        // records: [{ user_id, status }]
 
         if (!date || !records || records.length === 0) {
-            return res.status(400).json({ message: 'Date and attendance records are required' });
+            return res.status(400).json({ message: 'Date and records are required' });
+        }
+        if (!subject_name) {
+            return res.status(400).json({ message: 'Subject is required' });
         }
 
-        // We can do a bulk insert or iterate
-        const values = records.map(record => [record.student_id, date, record.status]);
+        // Upsert each record
+        for (const rec of records) {
+            await pool.query(`
+                INSERT INTO attendance (user_id, date, subject_id, subject_name, department, shift, semester, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE status = VALUES(status)
+            `, [rec.user_id, date, subject_id || null, subject_name, department || null, shift || null, semester || null, rec.status]);
+        }
 
-        await pool.query(
-            'INSERT INTO attendance (student_id, date, status) VALUES ? ON DUPLICATE KEY UPDATE status = VALUES(status)',
-            [values]
-        );
-
-        res.status(201).json({ message: 'Attendance marked successfully' });
+        res.status(201).json({ message: 'Attendance saved successfully' });
     } catch (error) {
         console.error('Mark attendance error:', error);
-        res.status(500).json({ message: 'Server error while marking attendance' });
+        res.status(500).json({ message: 'Server error while saving attendance' });
     }
 };
 
-// @desc    Get attendance records (filtered)
+// @desc    Get attendance records for a class session (to pre-fill form)
 // @route   GET /api/attendance
-// @access  Private
 exports.getAttendance = async (req, res) => {
     try {
-        const { date, department, shift, semester } = req.query;
+        const { date, department, shift, semester, subject_name } = req.query;
+
         let query = `
-            SELECT a.id, a.date, a.status, s.id as student_id, u.name, u.roll, u.department, u.shift, u.semester
+            SELECT a.id, a.user_id, a.date, a.status, a.subject_name, a.subject_id,
+                   u.name, u.roll, u.department, u.shift, u.semester
             FROM attendance a
-            JOIN students s ON a.student_id = s.id
-            JOIN users u ON s.user_id = u.id
+            JOIN users u ON a.user_id = u.id
             WHERE 1=1
         `;
-        const queryParams = [];
+        const params = [];
 
-        if (date) {
-            query += ' AND a.date = ?';
-            queryParams.push(date);
-        }
-        if (department) {
-            query += ' AND u.department = ?';
-            queryParams.push(department);
-        }
-        if (shift) {
-            query += ' AND u.shift = ?';
-            queryParams.push(shift);
-        }
-        if (semester) {
-            query += ' AND u.semester = ?';
-            queryParams.push(semester);
-        }
+        if (date) { query += ' AND a.date = ?'; params.push(date); }
+        if (department) { query += ' AND a.department = ?'; params.push(department); }
+        if (shift) { query += ' AND a.shift = ?'; params.push(shift); }
+        if (semester) { query += ' AND a.semester = ?'; params.push(semester); }
+        if (subject_name) { query += ' AND a.subject_name = ?'; params.push(subject_name); }
 
-        const [records] = await pool.query(query, queryParams);
+        query += ' ORDER BY u.roll ASC';
+
+        const [records] = await pool.query(query, params);
         res.json(records);
     } catch (error) {
         console.error('Get attendance error:', error);
@@ -67,33 +61,84 @@ exports.getAttendance = async (req, res) => {
     }
 };
 
-// @desc    Get student attendance percentage
+// @desc    Get attendance history for a student (grouped by subject)
+// @route   GET /api/attendance/history/:userId
+exports.getStudentHistory = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { department, semester } = req.query;
+
+        // Per-subject summary
+        const [subjectSummary] = await pool.query(`
+            SELECT 
+                subject_name,
+                semester,
+                COUNT(*) as total_classes,
+                SUM(CASE WHEN status = 'present' THEN 1 ELSE 0 END) as present_count,
+                ROUND(SUM(CASE WHEN status = 'present' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1) as percentage
+            FROM attendance
+            WHERE user_id = ?
+            GROUP BY subject_name, semester
+            ORDER BY semester, subject_name
+        `, [userId]);
+
+        // Recent records
+        const [recentRecords] = await pool.query(`
+            SELECT a.date, a.subject_name, a.status, a.semester
+            FROM attendance a
+            WHERE a.user_id = ?
+            ORDER BY a.date DESC, a.subject_name ASC
+            LIMIT 60
+        `, [userId]);
+
+        // Overall stats
+        const [overall] = await pool.query(`
+            SELECT 
+                COUNT(*) as total_classes,
+                SUM(CASE WHEN status = 'present' THEN 1 ELSE 0 END) as present_count
+            FROM attendance WHERE user_id = ?
+        `, [userId]);
+
+        const total = overall[0].total_classes || 0;
+        const present = overall[0].present_count || 0;
+
+        res.json({
+            overall: {
+                total,
+                present,
+                absent: total - present,
+                percentage: total > 0 ? ((present / total) * 100).toFixed(1) : 0
+            },
+            bySubject: subjectSummary,
+            recentRecords
+        });
+    } catch (error) {
+        console.error('Student history error:', error);
+        res.status(500).json({ message: 'Server error fetching attendance history' });
+    }
+};
+
+// @desc    Get attendance stats for student dashboard (old compat)
 // @route   GET /api/attendance/student/:id
-// @access  Private
 exports.getStudentAttendanceStats = async (req, res) => {
     try {
-        const studentId = req.params.id;
-
+        const userId = req.params.id;
         const [stats] = await pool.query(`
             SELECT 
                 COUNT(*) as total_days,
                 SUM(CASE WHEN status = 'present' THEN 1 ELSE 0 END) as present_days
-            FROM attendance
-            WHERE student_id = ?
-        `, [studentId]);
+            FROM attendance WHERE user_id = ?
+        `, [userId]);
 
         const total = stats[0].total_days || 0;
         const present = stats[0].present_days || 0;
-        const percentage = total > 0 ? ((present / total) * 100).toFixed(2) : 0;
-
         res.json({
-            studentId,
+            studentId: userId,
             totalDays: total,
             presentDays: present,
-            percentage: parseFloat(percentage)
+            percentage: total > 0 ? ((present / total) * 100).toFixed(2) : 0
         });
     } catch (error) {
-        console.error('Get percentage error:', error);
-        res.status(500).json({ message: 'Server error while calculating attendance' });
+        res.status(500).json({ message: 'Server error' });
     }
 };

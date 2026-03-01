@@ -1,11 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const { protect } = require('../middleware/authMiddleware');
 
-// Allow users to register (helpful for initial setup)
+// Student self-registration (public)
 router.post('/register', authController.register);
 
-// Main login endpoint
+// Login (public)
 router.post('/login', authController.login);
+
+// Update profile (protected)
+router.put('/profile', protect, authController.updateProfile);
+
+// Change password (protected)
+router.put('/change-password', protect, authController.changePassword);
 
 module.exports = router;
